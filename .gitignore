@@ -20,3 +20,6 @@ desktop.ini
 documentation/team.txt
 documentation/*.pdf
 private-backup/
+
+# The instructor's assignment document is not ours to publish
+Project description*.docx

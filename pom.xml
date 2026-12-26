@@ -84,6 +84,10 @@
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
+                        <configuration>
+                            <!-- A fixed name keeps the computer name out of the report. -->
+                            <sessionId>hospital-tests</sessionId>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>coverage-report</id>
