@@ -173,7 +173,7 @@ public final class DocumentationGenerator {
         List<String> members = Files.exists(TEAM_FILE)
                 ? Files.readAllLines(TEAM_FILE).stream().filter(line -> !line.isBlank() && !line.startsWith("#")).toList()
                 : List.of();
-        for (int i = 0; i < Math.max(4, members.size()); i++) {
+        for (int i = 0; i < (members.isEmpty() ? 4 : members.size()); i++) {
             String[] parts = i < members.size() ? members.get(i).split(",", 2) : new String[] {"", ""};
             row("td", parts[0].strip(), parts.length > 1 ? parts[1].strip() : "");
         }
