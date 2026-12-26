@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.util</a> &gt; <span class="el_source">Validator.java</span></div><h1>Validator.java</h1><pre class="source lang-java linenums">package com.se430.hms.util;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** Reusable input checks. Each method returns the cleaned value or throws a {@link ValidationException}. */
+public final class Validator {
+
+    public static final int NAME_MIN = 3;
+    public static final int NAME_MAX = 50;
+    public static final int EMAIL_MAX = 100;
+    public static final int PASSWORD_MIN = 8;
+    public static final int PASSWORD_MAX = 20;
+    public static final int KEYWORD_MIN = 2;
+    public static final int KEYWORD_MAX = 50;
+    public static final int AGE_MAX = 120;
+
+<span class="fc" id="L20">    private static final Pattern PERSON_NAME = Pattern.compile(&quot;[\\p{L} .'-]+&quot;);</span>
+<span class="fc" id="L21">    private static final Pattern EMAIL = Pattern.compile(&quot;[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+&quot;);</span>
+<span class="fc" id="L22">    private static final Pattern NATIONAL_ID = Pattern.compile(&quot;\\d{10}&quot;);</span>
+<span class="fc" id="L23">    private static final Pattern PHONE = Pattern.compile(&quot;07\\d{8}&quot;);</span>
+<span class="fc" id="L24">    private static final Pattern STRONG_PASSWORD =</span>
+<span class="fc" id="L25">            Pattern.compile(&quot;(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).*&quot;);</span>
+
+    private Validator() {
+    }
+
+    public static &lt;T&gt; T required(String field, T value) {
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L32">            throw new ValidationException(field + &quot; is required&quot;);</span>
+        }
+<span class="fc" id="L34">        return value;</span>
+    }
+
+    public static String requiredText(String field, String value) {
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L39">            throw new ValidationException(field + &quot; is required&quot;);</span>
+        }
+<span class="fc" id="L41">        return value.strip();</span>
+    }
+
+    public static String text(String field, String value, int min, int max) {
+<span class="fc" id="L45">        String text = requiredText(field, value);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (text.length() &lt; min || text.length() &gt; max) {</span>
+<span class="fc" id="L47">            throw new ValidationException(</span>
+<span class="fc" id="L48">                    &quot;%s must be between %d and %d characters&quot;.formatted(field, min, max));</span>
+        }
+<span class="fc" id="L50">        return text;</span>
+    }
+
+    /** Accepts a missing value and stores it as an empty string. */
+    public static String optionalText(String field, String value, int max) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L56">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L58">        String text = value.strip();</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (text.length() &gt; max) {</span>
+<span class="fc" id="L60">            throw new ValidationException(&quot;%s must be at most %d characters&quot;.formatted(field, max));</span>
+        }
+<span class="fc" id="L62">        return text;</span>
+    }
+
+    public static String personName(String value) {
+<span class="fc" id="L66">        String name = text(&quot;Full name&quot;, value, NAME_MIN, NAME_MAX);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (!PERSON_NAME.matcher(name).matches()) {</span>
+<span class="fc" id="L68">            throw new ValidationException(</span>
+                    &quot;Full name may contain only letters, spaces, dots, apostrophes and hyphens&quot;);
+        }
+<span class="fc" id="L71">        return name;</span>
+    }
+
+    public static String email(String value) {
+<span class="fc" id="L75">        String email = requiredText(&quot;Email&quot;, value);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (email.length() &gt; EMAIL_MAX) {</span>
+<span class="fc" id="L77">            throw new ValidationException(&quot;Email must be at most %d characters&quot;.formatted(EMAIL_MAX));</span>
+        }
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (!EMAIL.matcher(email).matches()) {</span>
+<span class="fc" id="L80">            throw new ValidationException(&quot;Email format is invalid&quot;);</span>
+        }
+<span class="fc" id="L82">        return email.toLowerCase(Locale.ROOT);</span>
+    }
+
+    /** Passwords are never trimmed: spaces are part of the secret. */
+    public static String password(String value) {
+<span class="fc" id="L87">        requiredText(&quot;Password&quot;, value);</span>
+<span class="fc bfc" id="L88" title="All 4 branches covered.">        if (value.length() &lt; PASSWORD_MIN || value.length() &gt; PASSWORD_MAX) {</span>
+<span class="fc" id="L89">            throw new ValidationException(</span>
+<span class="fc" id="L90">                    &quot;Password must be between %d and %d characters&quot;.formatted(PASSWORD_MIN, PASSWORD_MAX));</span>
+        }
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (!STRONG_PASSWORD.matcher(value).matches()) {</span>
+<span class="fc" id="L93">            throw new ValidationException(</span>
+                    &quot;Password must contain an uppercase letter, a lowercase letter, a digit and a symbol&quot;);
+        }
+<span class="fc" id="L96">        return value;</span>
+    }
+
+    public static String nationalId(String value) {
+<span class="fc" id="L100">        String nationalId = requiredText(&quot;National ID&quot;, value);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!NATIONAL_ID.matcher(nationalId).matches()) {</span>
+<span class="fc" id="L102">            throw new ValidationException(&quot;National ID must be exactly 10 digits&quot;);</span>
+        }
+<span class="fc" id="L104">        return nationalId;</span>
+    }
+
+    public static String phone(String value) {
+<span class="fc" id="L108">        String phone = requiredText(&quot;Phone number&quot;, value);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (!PHONE.matcher(phone).matches()) {</span>
+<span class="fc" id="L110">            throw new ValidationException(&quot;Phone number must be 10 digits starting with 07&quot;);</span>
+        }
+<span class="fc" id="L112">        return phone;</span>
+    }
+
+    public static LocalDate dateOfBirth(LocalDate value, LocalDate today) {
+<span class="fc" id="L116">        required(&quot;Date of birth&quot;, value);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (value.isAfter(today)) {</span>
+<span class="fc" id="L118">            throw new ValidationException(&quot;Date of birth cannot be in the future&quot;);</span>
+        }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (value.isBefore(today.minusYears(AGE_MAX))) {</span>
+<span class="fc" id="L121">            throw new ValidationException(&quot;Patient age cannot exceed %d years&quot;.formatted(AGE_MAX));</span>
+        }
+<span class="fc" id="L123">        return value;</span>
+    }
+
+    public static String keyword(String value) {
+<span class="fc" id="L127">        return text(&quot;Search keyword&quot;, value, KEYWORD_MIN, KEYWORD_MAX);</span>
+    }
+
+    public static int range(String field, int value, int min, int max) {
+<span class="fc bfc" id="L131" title="All 4 branches covered.">        if (value &lt; min || value &gt; max) {</span>
+<span class="fc" id="L132">            throw new ValidationException(&quot;%s must be between %d and %d&quot;.formatted(field, min, max));</span>
+        }
+<span class="fc" id="L134">        return value;</span>
+    }
+
+    public static BigDecimal amount(String field, BigDecimal value, BigDecimal min, BigDecimal max) {
+<span class="fc" id="L138">        required(field, value);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (value.stripTrailingZeros().scale() &gt; Money.SCALE) {</span>
+<span class="fc" id="L140">            throw new ValidationException(field + &quot; must have at most 2 decimal places&quot;);</span>
+        }
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        if (value.compareTo(min) &lt; 0 || value.compareTo(max) &gt; 0) {</span>
+<span class="fc" id="L143">            throw new ValidationException(&quot;%s must be between %s and %s&quot;</span>
+<span class="fc" id="L144">                    .formatted(field, Money.format(min), Money.format(max)));</span>
+        }
+<span class="fc" id="L146">        return Money.of(value);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

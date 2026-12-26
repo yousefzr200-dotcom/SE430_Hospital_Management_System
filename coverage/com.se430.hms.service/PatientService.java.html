@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.service</a> &gt; <span class="el_source">PatientService.java</span></div><h1>PatientService.java</h1><pre class="source lang-java linenums">package com.se430.hms.service;
+
+import com.se430.hms.model.Page;
+import com.se430.hms.model.Patient;
+import com.se430.hms.repository.PatientRepository;
+import com.se430.hms.util.BusinessRuleException;
+import com.se430.hms.util.Validator;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+
+public class PatientService {
+
+    public static final int ADDRESS_MAX = 100;
+
+    private final PatientRepository patients;
+    private final Clock clock;
+
+<span class="fc" id="L19">    public PatientService(PatientRepository patients, Clock clock) {</span>
+<span class="fc" id="L20">        this.patients = patients;</span>
+<span class="fc" id="L21">        this.clock = clock;</span>
+<span class="fc" id="L22">    }</span>
+
+    public OperationResult&lt;Patient&gt; add(Patient patient) {
+<span class="fc" id="L25">        Patient validPatient = validate(patient);</span>
+<span class="fc" id="L26">        return new OperationResult&lt;&gt;(patients.insert(validPatient), &quot;Patient added successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Patient&gt; update(Patient patient) {
+<span class="fc" id="L30">        requirePatient(patient.id());</span>
+<span class="fc" id="L31">        Patient validPatient = validate(patient);</span>
+<span class="fc" id="L32">        patients.update(validPatient);</span>
+<span class="fc" id="L33">        return new OperationResult&lt;&gt;(validPatient, &quot;Patient updated successfully&quot;);</span>
+    }
+
+    /** Patients with appointments are kept, because medical and billing records depend on them. */
+    public OperationResult&lt;Patient&gt; delete(long id) {
+<span class="fc" id="L38">        Patient patient = requirePatient(id);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (patients.countAppointments(id) &gt; 0) {</span>
+<span class="fc" id="L40">            throw new BusinessRuleException(&quot;Patient has appointments and cannot be deleted&quot;);</span>
+        }
+<span class="fc" id="L42">        patients.delete(id);</span>
+<span class="fc" id="L43">        return new OperationResult&lt;&gt;(patient, &quot;Patient deleted successfully&quot;);</span>
+    }
+
+    public Page&lt;Patient&gt; viewPage(int number) {
+<span class="fc" id="L47">        return Page.load(number, patients.count(), patients::findPage);</span>
+    }
+
+    public List&lt;Patient&gt; search(String keyword) {
+<span class="fc" id="L51">        return patients.search(Validator.keyword(keyword));</span>
+    }
+
+    public List&lt;Patient&gt; findAll() {
+<span class="fc" id="L55">        return patients.findAll();</span>
+    }
+
+    private Patient requirePatient(long id) {
+<span class="fc" id="L59">        return patients.findById(id).orElseThrow(() -&gt; new BusinessRuleException(&quot;Patient not found&quot;));</span>
+    }
+
+    private Patient validate(Patient patient) {
+<span class="fc" id="L63">        Patient valid = new Patient(</span>
+<span class="fc" id="L64">                patient.id(),</span>
+<span class="fc" id="L65">                Validator.personName(patient.fullName()),</span>
+<span class="fc" id="L66">                Validator.nationalId(patient.nationalId()),</span>
+<span class="fc" id="L67">                Validator.dateOfBirth(patient.dateOfBirth(), LocalDate.now(clock)),</span>
+<span class="fc" id="L68">                Validator.required(&quot;Gender&quot;, patient.gender()),</span>
+<span class="fc" id="L69">                Validator.phone(patient.phone()),</span>
+<span class="fc" id="L70">                Validator.required(&quot;Blood type&quot;, patient.bloodType()),</span>
+<span class="fc" id="L71">                Validator.optionalText(&quot;Address&quot;, patient.address(), ADDRESS_MAX));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (patients.nationalIdExists(valid.nationalId(), valid.id())) {</span>
+<span class="fc" id="L73">            throw new BusinessRuleException(&quot;National ID is already registered&quot;);</span>
+        }
+<span class="fc" id="L75">        return valid;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

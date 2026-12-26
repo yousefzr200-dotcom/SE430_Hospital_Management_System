@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DepartmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.service</a> &gt; <span class="el_source">DepartmentService.java</span></div><h1>DepartmentService.java</h1><pre class="source lang-java linenums">package com.se430.hms.service;
+
+import com.se430.hms.model.Department;
+import com.se430.hms.repository.DepartmentRepository;
+import com.se430.hms.util.BusinessRuleException;
+import com.se430.hms.util.Validator;
+import java.util.List;
+
+public class DepartmentService {
+
+    public static final int NAME_MIN = 2;
+    public static final int NAME_MAX = 50;
+    public static final int DESCRIPTION_MAX = 200;
+
+    private final DepartmentRepository departments;
+
+<span class="fc" id="L17">    public DepartmentService(DepartmentRepository departments) {</span>
+<span class="fc" id="L18">        this.departments = departments;</span>
+<span class="fc" id="L19">    }</span>
+
+    public OperationResult&lt;Department&gt; add(String name, String description) {
+<span class="fc" id="L22">        Department valid = validate(0, name, description);</span>
+<span class="fc" id="L23">        Department saved = departments.insert(valid.name(), valid.description());</span>
+<span class="fc" id="L24">        return new OperationResult&lt;&gt;(saved, &quot;Department added successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Department&gt; update(long id, String name, String description) {
+<span class="fc" id="L28">        requireDepartment(id);</span>
+<span class="fc" id="L29">        Department valid = validate(id, name, description);</span>
+<span class="fc" id="L30">        departments.update(valid);</span>
+<span class="fc" id="L31">        return new OperationResult&lt;&gt;(valid, &quot;Department updated successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Department&gt; delete(long id) {
+<span class="fc" id="L35">        Department department = requireDepartment(id);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (departments.countDoctors(id) &gt; 0) {</span>
+<span class="fc" id="L37">            throw new BusinessRuleException(&quot;Department has doctors and cannot be deleted&quot;);</span>
+        }
+<span class="fc" id="L39">        departments.delete(id);</span>
+<span class="fc" id="L40">        return new OperationResult&lt;&gt;(department, &quot;Department deleted successfully&quot;);</span>
+    }
+
+    public List&lt;Department&gt; findAll() {
+<span class="fc" id="L44">        return departments.findAll();</span>
+    }
+
+    private Department requireDepartment(long id) {
+<span class="fc" id="L48">        return departments.findById(id)</span>
+<span class="fc" id="L49">                .orElseThrow(() -&gt; new BusinessRuleException(&quot;Department not found&quot;));</span>
+    }
+
+    private Department validate(long id, String name, String description) {
+<span class="fc" id="L53">        String validName = Validator.text(&quot;Department name&quot;, name, NAME_MIN, NAME_MAX);</span>
+<span class="fc" id="L54">        String validDescription = Validator.optionalText(&quot;Description&quot;, description, DESCRIPTION_MAX);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (departments.nameExists(validName, id)) {</span>
+<span class="fc" id="L56">            throw new BusinessRuleException(&quot;Department name already exists&quot;);</span>
+        }
+<span class="fc" id="L58">        return new Department(id, validName, validDescription);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

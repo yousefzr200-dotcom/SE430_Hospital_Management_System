@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Toast.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.view</a> &gt; <span class="el_source">Toast.java</span></div><h1>Toast.java</h1><pre class="source lang-java linenums">package com.se430.hms.view;
+
+import javafx.animation.PauseTransition;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
+
+/** A short message that appears over the current screen and hides itself. */
+class Toast extends Label {
+
+<span class="fc" id="L14">    private static final Duration VISIBLE_TIME = Duration.seconds(4);</span>
+
+<span class="fc" id="L16">    private final PauseTransition hideTimer = new PauseTransition(VISIBLE_TIME);</span>
+
+<span class="fc" id="L18">    Toast() {</span>
+<span class="fc" id="L19">        setId(&quot;toast&quot;);</span>
+<span class="fc" id="L20">        setVisible(false);</span>
+<span class="fc" id="L21">        setMouseTransparent(true);</span>
+<span class="fc" id="L22">        setMinHeight(Region.USE_PREF_SIZE);</span>
+<span class="fc" id="L23">        StackPane.setAlignment(this, Pos.TOP_RIGHT);</span>
+<span class="fc" id="L24">        StackPane.setMargin(this, new Insets(24));</span>
+<span class="pc" id="L25">        hideTimer.setOnFinished(event -&gt; setVisible(false));</span>
+<span class="fc" id="L26">    }</span>
+
+    void show(String message, String style) {
+<span class="fc" id="L29">        setText(message);</span>
+<span class="fc" id="L30">        getStyleClass().setAll(&quot;toast&quot;, style);</span>
+<span class="fc" id="L31">        setVisible(true);</span>
+<span class="fc" id="L32">        hideTimer.playFromStart();</span>
+<span class="fc" id="L33">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

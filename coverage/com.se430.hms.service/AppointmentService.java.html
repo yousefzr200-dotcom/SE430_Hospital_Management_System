@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.service</a> &gt; <span class="el_source">AppointmentService.java</span></div><h1>AppointmentService.java</h1><pre class="source lang-java linenums">package com.se430.hms.service;
+
+import com.se430.hms.model.Appointment;
+import com.se430.hms.model.AppointmentStatus;
+import com.se430.hms.repository.AppointmentRepository;
+import com.se430.hms.repository.DoctorRepository;
+import com.se430.hms.repository.PatientRepository;
+import com.se430.hms.util.BusinessRuleException;
+import com.se430.hms.util.ValidationException;
+import com.se430.hms.util.Validator;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.Stream;
+
+public class AppointmentService {
+
+<span class="fc" id="L19">    public static final LocalTime FIRST_SLOT = LocalTime.of(8, 0);</span>
+<span class="fc" id="L20">    public static final LocalTime LAST_SLOT = LocalTime.of(15, 30);</span>
+    public static final int SLOT_MINUTES = 30;
+    public static final int MAX_DAYS_AHEAD = 90;
+    public static final int CANCEL_NOTICE_HOURS = 2;
+    public static final int REASON_MIN = 3;
+    public static final int REASON_MAX = 200;
+
+    private final AppointmentRepository appointments;
+    private final PatientRepository patients;
+    private final DoctorRepository doctors;
+    private final Clock clock;
+
+    public AppointmentService(AppointmentRepository appointments, PatientRepository patients,
+<span class="fc" id="L33">                              DoctorRepository doctors, Clock clock) {</span>
+<span class="fc" id="L34">        this.appointments = appointments;</span>
+<span class="fc" id="L35">        this.patients = patients;</span>
+<span class="fc" id="L36">        this.doctors = doctors;</span>
+<span class="fc" id="L37">        this.clock = clock;</span>
+<span class="fc" id="L38">    }</span>
+
+    public OperationResult&lt;Appointment&gt; book(long patientId, long doctorId, LocalDateTime start,
+                                             String reason) {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (patients.findById(patientId).isEmpty()) {</span>
+<span class="fc" id="L43">            throw new BusinessRuleException(&quot;Patient not found&quot;);</span>
+        }
+<span class="fc" id="L45">        String validReason = validateDetails(doctorId, start, reason);</span>
+<span class="fc" id="L46">        requireFreeSlot(patientId, doctorId, start, 0);</span>
+<span class="fc" id="L47">        long id = appointments.insert(patientId, doctorId, start, validReason, AppointmentStatus.SCHEDULED);</span>
+<span class="fc" id="L48">        return new OperationResult&lt;&gt;(requireAppointment(id), &quot;Appointment booked successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Appointment&gt; update(long id, long doctorId, LocalDateTime start, String reason) {
+<span class="fc" id="L52">        Appointment appointment = requireAppointment(id);</span>
+<span class="fc" id="L53">        requireScheduled(appointment, &quot;updated&quot;);</span>
+<span class="fc" id="L54">        String validReason = validateDetails(doctorId, start, reason);</span>
+<span class="fc" id="L55">        requireFreeSlot(appointment.patientId(), doctorId, start, id);</span>
+<span class="fc" id="L56">        appointments.update(id, doctorId, start, validReason);</span>
+<span class="fc" id="L57">        return new OperationResult&lt;&gt;(requireAppointment(id), &quot;Appointment updated successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Appointment&gt; cancel(long id) {
+<span class="fc" id="L61">        Appointment appointment = requireAppointment(id);</span>
+<span class="fc" id="L62">        requireScheduled(appointment, &quot;cancelled&quot;);</span>
+<span class="fc" id="L63">        LocalDateTime earliestStart = LocalDateTime.now(clock).plusHours(CANCEL_NOTICE_HOURS);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (appointment.start().isBefore(earliestStart)) {</span>
+<span class="fc" id="L65">            throw new BusinessRuleException(&quot;Appointments must be cancelled at least %d hours in advance&quot;</span>
+<span class="fc" id="L66">                    .formatted(CANCEL_NOTICE_HOURS));</span>
+        }
+<span class="fc" id="L68">        appointments.updateStatus(id, AppointmentStatus.CANCELLED);</span>
+<span class="fc" id="L69">        return new OperationResult&lt;&gt;(requireAppointment(id), &quot;Appointment cancelled successfully&quot;);</span>
+    }
+
+    public List&lt;Appointment&gt; findAll() {
+<span class="fc" id="L73">        return appointments.findAll();</span>
+    }
+
+    /** Appointments that can still receive a prescription. */
+    public List&lt;Appointment&gt; findNotCancelled() {
+<span class="fc" id="L78">        return appointments.findAll().stream()</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                .filter(appointment -&gt; appointment.status() != AppointmentStatus.CANCELLED)</span>
+<span class="fc" id="L80">                .toList();</span>
+    }
+
+    public List&lt;Appointment&gt; findCompletedWithoutInvoice() {
+<span class="fc" id="L84">        return appointments.findCompletedWithoutInvoice();</span>
+    }
+
+    /** Every start time offered to the user, from the first to the last slot of the day. */
+    public static List&lt;LocalTime&gt; dailySlots() {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        return Stream.iterate(FIRST_SLOT, slot -&gt; !slot.isAfter(LAST_SLOT),</span>
+<span class="fc" id="L90">                slot -&gt; slot.plusMinutes(SLOT_MINUTES)).toList();</span>
+    }
+
+    private Appointment requireAppointment(long id) {
+<span class="fc" id="L94">        return appointments.findById(id)</span>
+<span class="fc" id="L95">                .orElseThrow(() -&gt; new BusinessRuleException(&quot;Appointment not found&quot;));</span>
+    }
+
+    private void requireScheduled(Appointment appointment, String action) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (appointment.status() != AppointmentStatus.SCHEDULED) {</span>
+<span class="fc" id="L100">            throw new BusinessRuleException(&quot;Only scheduled appointments can be &quot; + action);</span>
+        }
+<span class="fc" id="L102">    }</span>
+
+    private String validateDetails(long doctorId, LocalDateTime start, String reason) {
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (doctors.findById(doctorId).isEmpty()) {</span>
+<span class="fc" id="L106">            throw new BusinessRuleException(&quot;Doctor not found&quot;);</span>
+        }
+<span class="fc" id="L108">        validateStart(start);</span>
+<span class="fc" id="L109">        return Validator.text(&quot;Reason&quot;, reason, REASON_MIN, REASON_MAX);</span>
+    }
+
+    private void validateStart(LocalDateTime start) {
+<span class="fc" id="L113">        Validator.required(&quot;Date and time&quot;, start);</span>
+<span class="fc" id="L114">        LocalDateTime now = LocalDateTime.now(clock);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (!start.isAfter(now)) {</span>
+<span class="fc" id="L116">            throw new ValidationException(&quot;Appointment must be in the future&quot;);</span>
+        }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (start.isAfter(now.plusDays(MAX_DAYS_AHEAD))) {</span>
+<span class="fc" id="L119">            throw new ValidationException(</span>
+<span class="fc" id="L120">                    &quot;Appointment cannot be more than %d days ahead&quot;.formatted(MAX_DAYS_AHEAD));</span>
+        }
+<span class="fc" id="L122">        LocalTime time = start.toLocalTime();</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (time.isBefore(FIRST_SLOT) || time.isAfter(LAST_SLOT)) {</span>
+<span class="fc" id="L124">            throw new ValidationException(</span>
+<span class="fc" id="L125">                    &quot;Appointment must start between %s and %s&quot;.formatted(FIRST_SLOT, LAST_SLOT));</span>
+        }
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (!dailySlots().contains(time)) {</span>
+<span class="fc" id="L128">            throw new ValidationException(&quot;Appointment must start on the hour or half hour&quot;);</span>
+        }
+<span class="fc" id="L130">    }</span>
+
+    private void requireFreeSlot(long patientId, long doctorId, LocalDateTime start, long excludedId) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (appointments.isDoctorBusy(doctorId, start, excludedId)) {</span>
+<span class="fc" id="L134">            throw new BusinessRuleException(&quot;Doctor already has an appointment at this time&quot;);</span>
+        }
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (appointments.isPatientBusy(patientId, start, excludedId)) {</span>
+<span class="fc" id="L137">            throw new BusinessRuleException(&quot;Patient already has an appointment at this time&quot;);</span>
+        }
+<span class="fc" id="L139">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

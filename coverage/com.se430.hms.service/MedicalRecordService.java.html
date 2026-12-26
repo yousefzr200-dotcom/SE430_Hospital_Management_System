@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicalRecordService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.service</a> &gt; <span class="el_source">MedicalRecordService.java</span></div><h1>MedicalRecordService.java</h1><pre class="source lang-java linenums">package com.se430.hms.service;
+
+import com.se430.hms.model.MedicalRecord;
+import com.se430.hms.model.MedicalRecord.Visit;
+import com.se430.hms.model.Patient;
+import com.se430.hms.repository.AppointmentRepository;
+import com.se430.hms.repository.PatientRepository;
+import com.se430.hms.repository.PrescriptionRepository;
+import com.se430.hms.util.BusinessRuleException;
+import java.util.List;
+
+public class MedicalRecordService {
+
+    private final PatientRepository patients;
+    private final AppointmentRepository appointments;
+    private final PrescriptionRepository prescriptions;
+
+    public MedicalRecordService(PatientRepository patients, AppointmentRepository appointments,
+<span class="fc" id="L19">                                PrescriptionRepository prescriptions) {</span>
+<span class="fc" id="L20">        this.patients = patients;</span>
+<span class="fc" id="L21">        this.appointments = appointments;</span>
+<span class="fc" id="L22">        this.prescriptions = prescriptions;</span>
+<span class="fc" id="L23">    }</span>
+
+    public OperationResult&lt;MedicalRecord&gt; view(long patientId) {
+<span class="fc" id="L26">        Patient patient = patients.findById(patientId)</span>
+<span class="fc" id="L27">                .orElseThrow(() -&gt; new BusinessRuleException(&quot;Patient not found&quot;));</span>
+<span class="fc" id="L28">        List&lt;Visit&gt; visits = appointments.findByPatient(patientId).stream()</span>
+<span class="fc" id="L29">                .map(visit -&gt; new Visit(visit, prescriptions.findByAppointment(visit.id())))</span>
+<span class="fc" id="L30">                .toList();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        String message = visits.isEmpty() ? &quot;No medical records found&quot; : visits.size() + &quot; visit(s) found&quot;;</span>
+<span class="fc" id="L32">        return new OperationResult&lt;&gt;(new MedicalRecord(patient, visits), message);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

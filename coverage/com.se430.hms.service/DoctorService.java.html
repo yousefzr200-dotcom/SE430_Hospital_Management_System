@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.service</a> &gt; <span class="el_source">DoctorService.java</span></div><h1>DoctorService.java</h1><pre class="source lang-java linenums">package com.se430.hms.service;
+
+import com.se430.hms.model.Department;
+import com.se430.hms.model.Doctor;
+import com.se430.hms.model.Page;
+import com.se430.hms.repository.DepartmentRepository;
+import com.se430.hms.repository.DoctorRepository;
+import com.se430.hms.util.BusinessRuleException;
+import com.se430.hms.util.Money;
+import com.se430.hms.util.Validator;
+import java.math.BigDecimal;
+import java.util.List;
+
+public class DoctorService {
+
+<span class="fc" id="L16">    public static final BigDecimal FEE_MIN = Money.of(&quot;5&quot;);</span>
+<span class="fc" id="L17">    public static final BigDecimal FEE_MAX = Money.of(&quot;500&quot;);</span>
+    public static final int SPECIALIZATION_MIN = 3;
+    public static final int SPECIALIZATION_MAX = 50;
+
+    private final DoctorRepository doctors;
+    private final DepartmentRepository departments;
+
+<span class="fc" id="L24">    public DoctorService(DoctorRepository doctors, DepartmentRepository departments) {</span>
+<span class="fc" id="L25">        this.doctors = doctors;</span>
+<span class="fc" id="L26">        this.departments = departments;</span>
+<span class="fc" id="L27">    }</span>
+
+    public OperationResult&lt;Doctor&gt; add(Doctor doctor) {
+<span class="fc" id="L30">        Doctor validDoctor = validate(doctor);</span>
+<span class="fc" id="L31">        return new OperationResult&lt;&gt;(doctors.insert(validDoctor), &quot;Doctor added successfully&quot;);</span>
+    }
+
+    public OperationResult&lt;Doctor&gt; update(Doctor doctor) {
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (doctors.findById(doctor.id()).isEmpty()) {</span>
+<span class="fc" id="L36">            throw new BusinessRuleException(&quot;Doctor not found&quot;);</span>
+        }
+<span class="fc" id="L38">        Doctor validDoctor = validate(doctor);</span>
+<span class="fc" id="L39">        doctors.update(validDoctor);</span>
+<span class="fc" id="L40">        return new OperationResult&lt;&gt;(validDoctor, &quot;Doctor updated successfully&quot;);</span>
+    }
+
+    public Page&lt;Doctor&gt; viewPage(int number) {
+<span class="fc" id="L44">        return Page.load(number, doctors.count(), doctors::findPage);</span>
+    }
+
+    /** Matches the doctor's name, specialization or department. */
+    public List&lt;Doctor&gt; search(String keyword) {
+<span class="fc" id="L49">        return doctors.search(Validator.keyword(keyword));</span>
+    }
+
+    public List&lt;Doctor&gt; findAll() {
+<span class="fc" id="L53">        return doctors.findAll();</span>
+    }
+
+    private Doctor validate(Doctor doctor) {
+<span class="fc" id="L57">        Doctor valid = new Doctor(</span>
+<span class="fc" id="L58">                doctor.id(),</span>
+<span class="fc" id="L59">                Validator.personName(doctor.fullName()),</span>
+<span class="fc" id="L60">                Validator.email(doctor.email()),</span>
+<span class="fc" id="L61">                Validator.phone(doctor.phone()),</span>
+<span class="fc" id="L62">                requireDepartment(doctor.department()),</span>
+<span class="fc" id="L63">                Validator.text(&quot;Specialization&quot;, doctor.specialization(),</span>
+                        SPECIALIZATION_MIN, SPECIALIZATION_MAX),
+<span class="fc" id="L65">                Validator.amount(&quot;Consultation fee&quot;, doctor.consultationFee(), FEE_MIN, FEE_MAX));</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (doctors.emailExists(valid.email(), valid.id())) {</span>
+<span class="fc" id="L67">            throw new BusinessRuleException(&quot;Doctor email is already registered&quot;);</span>
+        }
+<span class="fc" id="L69">        return valid;</span>
+    }
+
+    private Department requireDepartment(Department department) {
+<span class="fc" id="L73">        Validator.required(&quot;Department&quot;, department);</span>
+<span class="fc" id="L74">        return departments.findById(department.id())</span>
+<span class="fc" id="L75">                .orElseThrow(() -&gt; new BusinessRuleException(&quot;Department not found&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

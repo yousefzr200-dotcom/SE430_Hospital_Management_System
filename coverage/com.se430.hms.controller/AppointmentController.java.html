@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.controller</a> &gt; <span class="el_source">AppointmentController.java</span></div><h1>AppointmentController.java</h1><pre class="source lang-java linenums">package com.se430.hms.controller;
+
+import com.se430.hms.model.Appointment;
+import com.se430.hms.model.Doctor;
+import com.se430.hms.model.Patient;
+import com.se430.hms.service.AppointmentService;
+import com.se430.hms.service.OperationResult;
+import com.se430.hms.util.Validator;
+import com.se430.hms.view.Choices;
+import com.se430.hms.view.Formats;
+import com.se430.hms.view.Navigator;
+import com.se430.hms.view.Tables;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import javafx.beans.binding.BooleanBinding;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+
+public class AppointmentController extends FormController {
+
+    @FXML private TableView&lt;Appointment&gt; table;
+    @FXML private Button editButton;
+    @FXML private Button cancelButton;
+    @FXML private ComboBox&lt;Patient&gt; patientBox;
+    @FXML private ComboBox&lt;Doctor&gt; doctorBox;
+    @FXML private DatePicker datePicker;
+    @FXML private ComboBox&lt;LocalTime&gt; timeBox;
+    @FXML private TextArea reasonField;
+
+    /** The appointment being edited, or {@code null} while booking a new one. */
+    private Appointment edited;
+
+    public AppointmentController(Navigator navigator) {
+<span class="fc" id="L38">        super(navigator);</span>
+<span class="fc" id="L39">    }</span>
+
+    @FXML
+    void initialize() {
+<span class="fc" id="L43">        Tables.addColumn(table, &quot;ID&quot;, 45, Appointment::id);</span>
+<span class="fc" id="L44">        Tables.addColumn(table, &quot;Date and time&quot;, 150, a -&gt; Formats.dateTime(a.start()));</span>
+<span class="fc" id="L45">        Tables.addColumn(table, &quot;Patient&quot;, 150, Appointment::patientName);</span>
+<span class="fc" id="L46">        Tables.addColumn(table, &quot;Doctor&quot;, 130, Appointment::doctorName);</span>
+<span class="fc" id="L47">        Tables.addColumn(table, &quot;Reason&quot;, 190, Appointment::reason);</span>
+<span class="fc" id="L48">        Tables.addStatusColumn(table, 110, Appointment::status);</span>
+<span class="fc" id="L49">        Choices.setLabels(patientBox, patient -&gt; patient.fullName() + &quot; (&quot; + patient.nationalId() + &quot;)&quot;);</span>
+<span class="fc" id="L50">        Choices.setLabels(doctorBox, doctor -&gt; doctor.fullName() + &quot;, &quot; + doctor.department().name());</span>
+<span class="fc" id="L51">        Choices.setItems(timeBox, AppointmentService.dailySlots());</span>
+
+<span class="fc" id="L53">        BooleanBinding nothingSelected = table.getSelectionModel().selectedItemProperty().isNull();</span>
+<span class="fc" id="L54">        editButton.disableProperty().bind(nothingSelected);</span>
+<span class="fc" id="L55">        cancelButton.disableProperty().bind(nothingSelected);</span>
+<span class="fc" id="L56">        closeForm();</span>
+<span class="fc" id="L57">        refresh();</span>
+<span class="fc" id="L58">    }</span>
+
+    @FXML
+    void add() {
+<span class="fc" id="L62">        edited = null;</span>
+<span class="fc" id="L63">        loadChoices();</span>
+<span class="fc" id="L64">        patientBox.setValue(null);</span>
+<span class="fc" id="L65">        patientBox.setDisable(false);</span>
+<span class="fc" id="L66">        doctorBox.setValue(null);</span>
+<span class="fc" id="L67">        datePicker.setValue(null);</span>
+<span class="fc" id="L68">        timeBox.setValue(null);</span>
+<span class="fc" id="L69">        reasonField.clear();</span>
+<span class="fc" id="L70">        openForm(&quot;Book appointment&quot;);</span>
+<span class="fc" id="L71">    }</span>
+
+    @FXML
+    void edit() {
+<span class="fc" id="L75">        edited = table.getSelectionModel().getSelectedItem();</span>
+<span class="fc" id="L76">        loadChoices();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        patientBox.getItems().stream().filter(patient -&gt; patient.id() == edited.patientId())</span>
+<span class="fc" id="L78">                .forEach(patientBox::setValue);</span>
+<span class="fc" id="L79">        patientBox.setDisable(true);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        doctorBox.getItems().stream().filter(doctor -&gt; doctor.id() == edited.doctorId())</span>
+<span class="fc" id="L81">                .forEach(doctorBox::setValue);</span>
+<span class="fc" id="L82">        datePicker.setValue(edited.start().toLocalDate());</span>
+<span class="fc" id="L83">        timeBox.setValue(edited.start().toLocalTime());</span>
+<span class="fc" id="L84">        reasonField.setText(edited.reason());</span>
+<span class="fc" id="L85">        openForm(&quot;Update appointment&quot;);</span>
+<span class="fc" id="L86">    }</span>
+
+    @FXML
+    void save() {
+<span class="fc" id="L90">        submit(this::saveAppointment);</span>
+<span class="fc" id="L91">    }</span>
+
+    @FXML
+    void cancelAppointment() {
+<span class="fc" id="L95">        Appointment appointment = table.getSelectionModel().getSelectedItem();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (navigator.confirm(&quot;Cancel the appointment of &quot; + appointment.patientName() + &quot;?&quot;)</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                &amp;&amp; run(() -&gt; context.appointments().cancel(appointment.id()))) {</span>
+<span class="fc" id="L98">            closeForm();</span>
+<span class="fc" id="L99">            refresh();</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    @Override
+    protected void refresh() {
+<span class="fc" id="L105">        table.getItems().setAll(context.appointments().findAll());</span>
+<span class="fc" id="L106">    }</span>
+
+    private OperationResult&lt;Appointment&gt; saveAppointment() {
+<span class="fc" id="L109">        Patient patient = Validator.required(&quot;Patient&quot;, patientBox.getValue());</span>
+<span class="fc" id="L110">        Doctor doctor = Validator.required(&quot;Doctor&quot;, doctorBox.getValue());</span>
+<span class="fc" id="L111">        LocalDateTime start = Validator.required(&quot;Date&quot;, datePicker.getValue())</span>
+<span class="fc" id="L112">                .atTime(Validator.required(&quot;Time&quot;, timeBox.getValue()));</span>
+<span class="fc" id="L113">        String reason = reasonField.getText();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        return edited == null</span>
+<span class="fc" id="L115">                ? context.appointments().book(patient.id(), doctor.id(), start, reason)</span>
+<span class="fc" id="L116">                : context.appointments().update(edited.id(), doctor.id(), start, reason);</span>
+    }
+
+    private void loadChoices() {
+<span class="fc" id="L120">        Choices.setItems(patientBox, context.patients().findAll());</span>
+<span class="fc" id="L121">        Choices.setItems(doctorBox, context.doctors().findAll());</span>
+<span class="fc" id="L122">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

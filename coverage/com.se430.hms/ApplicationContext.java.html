@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApplicationContext.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms</a> &gt; <span class="el_source">ApplicationContext.java</span></div><h1>ApplicationContext.java</h1><pre class="source lang-java linenums">package com.se430.hms;
+
+import com.se430.hms.database.Database;
+import com.se430.hms.repository.AppointmentRepository;
+import com.se430.hms.repository.DepartmentRepository;
+import com.se430.hms.repository.DoctorRepository;
+import com.se430.hms.repository.InvoiceRepository;
+import com.se430.hms.repository.PatientRepository;
+import com.se430.hms.repository.PaymentRepository;
+import com.se430.hms.repository.PrescriptionRepository;
+import com.se430.hms.repository.UserRepository;
+import com.se430.hms.service.AppointmentService;
+import com.se430.hms.service.AuthService;
+import com.se430.hms.service.DashboardService;
+import com.se430.hms.service.DepartmentService;
+import com.se430.hms.service.DoctorService;
+import com.se430.hms.service.InvoiceService;
+import com.se430.hms.service.MedicalRecordService;
+import com.se430.hms.service.PatientService;
+import com.se430.hms.service.PaymentService;
+import com.se430.hms.service.PrescriptionService;
+import java.time.Clock;
+
+/** Builds the repositories and services once and wires them together. */
+public class ApplicationContext implements AutoCloseable {
+
+    private final Database database;
+    private final Clock clock;
+    private final UserRepository users;
+    private final AppointmentRepository appointmentRepository;
+
+    private final AuthService auth;
+    private final PatientService patients;
+    private final DoctorService doctors;
+    private final DepartmentService departments;
+    private final AppointmentService appointments;
+    private final PrescriptionService prescriptions;
+    private final MedicalRecordService medicalRecords;
+    private final InvoiceService invoices;
+    private final PaymentService payments;
+    private final DashboardService dashboard;
+
+<span class="fc" id="L43">    public ApplicationContext(Database database, Clock clock) {</span>
+<span class="fc" id="L44">        this.database = database;</span>
+<span class="fc" id="L45">        this.clock = clock;</span>
+<span class="fc" id="L46">        users = new UserRepository(database);</span>
+<span class="fc" id="L47">        appointmentRepository = new AppointmentRepository(database);</span>
+<span class="fc" id="L48">        PatientRepository patientRepository = new PatientRepository(database);</span>
+<span class="fc" id="L49">        DoctorRepository doctorRepository = new DoctorRepository(database);</span>
+<span class="fc" id="L50">        DepartmentRepository departmentRepository = new DepartmentRepository(database);</span>
+<span class="fc" id="L51">        PrescriptionRepository prescriptionRepository = new PrescriptionRepository(database);</span>
+<span class="fc" id="L52">        InvoiceRepository invoiceRepository = new InvoiceRepository(database);</span>
+<span class="fc" id="L53">        PaymentRepository paymentRepository = new PaymentRepository(database);</span>
+
+<span class="fc" id="L55">        auth = new AuthService(users, clock);</span>
+<span class="fc" id="L56">        patients = new PatientService(patientRepository, clock);</span>
+<span class="fc" id="L57">        doctors = new DoctorService(doctorRepository, departmentRepository);</span>
+<span class="fc" id="L58">        departments = new DepartmentService(departmentRepository);</span>
+<span class="fc" id="L59">        appointments = new AppointmentService(</span>
+                appointmentRepository, patientRepository, doctorRepository, clock);
+<span class="fc" id="L61">        prescriptions = new PrescriptionService(</span>
+                database, prescriptionRepository, appointmentRepository, clock);
+<span class="fc" id="L63">        medicalRecords = new MedicalRecordService(</span>
+                patientRepository, appointmentRepository, prescriptionRepository);
+<span class="fc" id="L65">        invoices = new InvoiceService(invoiceRepository, appointmentRepository, doctorRepository, clock);</span>
+<span class="fc" id="L66">        payments = new PaymentService(paymentRepository, invoiceRepository, clock);</span>
+<span class="fc" id="L67">        dashboard = new DashboardService(</span>
+                patientRepository, doctorRepository, appointmentRepository, invoiceRepository, clock);
+<span class="fc" id="L69">    }</span>
+
+    public Database database() {
+<span class="nc" id="L72">        return database;</span>
+    }
+
+    public Clock clock() {
+<span class="fc" id="L76">        return clock;</span>
+    }
+
+    public UserRepository users() {
+<span class="fc" id="L80">        return users;</span>
+    }
+
+    public AppointmentRepository appointmentRepository() {
+<span class="fc" id="L84">        return appointmentRepository;</span>
+    }
+
+    public AuthService auth() {
+<span class="fc" id="L88">        return auth;</span>
+    }
+
+    public PatientService patients() {
+<span class="fc" id="L92">        return patients;</span>
+    }
+
+    public DoctorService doctors() {
+<span class="fc" id="L96">        return doctors;</span>
+    }
+
+    public DepartmentService departments() {
+<span class="fc" id="L100">        return departments;</span>
+    }
+
+    public AppointmentService appointments() {
+<span class="fc" id="L104">        return appointments;</span>
+    }
+
+    public PrescriptionService prescriptions() {
+<span class="fc" id="L108">        return prescriptions;</span>
+    }
+
+    public MedicalRecordService medicalRecords() {
+<span class="fc" id="L112">        return medicalRecords;</span>
+    }
+
+    public InvoiceService invoices() {
+<span class="fc" id="L116">        return invoices;</span>
+    }
+
+    public PaymentService payments() {
+<span class="fc" id="L120">        return payments;</span>
+    }
+
+    public DashboardService dashboard() {
+<span class="fc" id="L124">        return dashboard;</span>
+    }
+
+    @Override
+    public void close() {
+<span class="fc" id="L129">        database.close();</span>
+<span class="fc" id="L130">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DemoData.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms</a> &gt; <span class="el_source">DemoData.java</span></div><h1>DemoData.java</h1><pre class="source lang-java linenums">package com.se430.hms;
+
+import com.se430.hms.model.Appointment;
+import com.se430.hms.model.AppointmentStatus;
+import com.se430.hms.model.BloodType;
+import com.se430.hms.model.Department;
+import com.se430.hms.model.Doctor;
+import com.se430.hms.model.Gender;
+import com.se430.hms.model.Invoice;
+import com.se430.hms.model.Patient;
+import com.se430.hms.model.PaymentMethod;
+import com.se430.hms.model.Role;
+import com.se430.hms.util.Money;
+import com.se430.hms.util.PasswordHasher;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** Fills an empty database with fictitious records so that every screen has something to show. */
+public final class DemoData {
+
+    /** Sign-in for the demonstration account. It protects nothing but invented data. */
+    public static final String ADMIN_EMAIL = &quot;admin@hospital.test&quot;;
+    public static final String ADMIN_PASSWORD = &quot;Admin@123&quot;;
+
+    private final ApplicationContext context;
+    private final LocalDate today;
+
+<span class="fc" id="L29">    private DemoData(ApplicationContext context) {</span>
+<span class="fc" id="L30">        this.context = context;</span>
+<span class="fc" id="L31">        this.today = LocalDate.now(context.clock());</span>
+<span class="fc" id="L32">    }</span>
+
+    public static void loadIfEmpty(ApplicationContext context) {
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (context.users().count() == 0) {</span>
+<span class="fc" id="L36">            new DemoData(context).load();</span>
+        }
+<span class="fc" id="L38">    }</span>
+
+    private void load() {
+<span class="fc" id="L41">        context.users().insert(&quot;System Administrator&quot;, ADMIN_EMAIL,</span>
+<span class="fc" id="L42">                PasswordHasher.hash(ADMIN_PASSWORD), Role.ADMIN);</span>
+
+<span class="fc" id="L44">        Department cardiology = department(&quot;Cardiology&quot;, &quot;Heart and blood vessel care&quot;);</span>
+<span class="fc" id="L45">        Department pediatrics = department(&quot;Pediatrics&quot;, &quot;Care for infants, children and teenagers&quot;);</span>
+<span class="fc" id="L46">        Department orthopedics = department(&quot;Orthopedics&quot;, &quot;Bones, joints and muscles&quot;);</span>
+<span class="fc" id="L47">        Department neurology = department(&quot;Neurology&quot;, &quot;Brain, spine and nervous system&quot;);</span>
+<span class="fc" id="L48">        department(&quot;Radiology&quot;, &quot;Medical imaging&quot;);</span>
+
+<span class="fc" id="L50">        Doctor haddad = doctor(&quot;Lina Haddad&quot;, &quot;0790000101&quot;, cardiology, &quot;Interventional Cardiology&quot;, &quot;45&quot;);</span>
+<span class="fc" id="L51">        Doctor nasser = doctor(&quot;Omar Nasser&quot;, &quot;0790000102&quot;, pediatrics, &quot;General Pediatrics&quot;, &quot;25&quot;);</span>
+<span class="fc" id="L52">        Doctor khoury = doctor(&quot;Maya Khoury&quot;, &quot;0790000103&quot;, orthopedics, &quot;Sports Medicine&quot;, &quot;35.50&quot;);</span>
+<span class="fc" id="L53">        Doctor saleh = doctor(&quot;Tariq Saleh&quot;, &quot;0790000104&quot;, neurology, &quot;Epilepsy&quot;, &quot;60&quot;);</span>
+<span class="fc" id="L54">        doctor(&quot;Rana Aziz&quot;, &quot;0790000105&quot;, cardiology, &quot;Heart Failure&quot;, &quot;50&quot;);</span>
+
+<span class="fc" id="L56">        List&lt;Patient&gt; patients = List.of(</span>
+<span class="fc" id="L57">                patient(&quot;Ahmad Sample&quot;, &quot;9900000001&quot;, 1985, Gender.MALE, BloodType.A_POSITIVE, &quot;Irbid&quot;),</span>
+<span class="fc" id="L58">                patient(&quot;Dana Example&quot;, &quot;9900000002&quot;, 1992, Gender.FEMALE, BloodType.O_NEGATIVE, &quot;Amman&quot;),</span>
+<span class="fc" id="L59">                patient(&quot;Fadi Placeholder&quot;, &quot;9900000003&quot;, 1970, Gender.MALE, BloodType.B_POSITIVE, &quot;Zarqa&quot;),</span>
+<span class="fc" id="L60">                patient(&quot;Hala Testcase&quot;, &quot;9900000004&quot;, 2001, Gender.FEMALE, BloodType.AB_POSITIVE, &quot;Irbid&quot;),</span>
+<span class="fc" id="L61">                patient(&quot;Jad Mockdata&quot;, &quot;9900000005&quot;, 2015, Gender.MALE, BloodType.O_POSITIVE, &quot;Salt&quot;),</span>
+<span class="fc" id="L62">                patient(&quot;Kareem Fixture&quot;, &quot;9900000006&quot;, 1958, Gender.MALE, BloodType.A_NEGATIVE, &quot;Aqaba&quot;),</span>
+<span class="fc" id="L63">                patient(&quot;Leen Dummy&quot;, &quot;9900000007&quot;, 2019, Gender.FEMALE, BloodType.UNKNOWN, &quot;Amman&quot;),</span>
+<span class="fc" id="L64">                patient(&quot;Nour Specimen&quot;, &quot;9900000008&quot;, 1979, Gender.FEMALE, BloodType.B_NEGATIVE, &quot;Jerash&quot;),</span>
+<span class="fc" id="L65">                patient(&quot;Rami Stub&quot;, &quot;9900000009&quot;, 1966, Gender.MALE, BloodType.O_POSITIVE, &quot;Madaba&quot;),</span>
+<span class="fc" id="L66">                patient(&quot;Salma Draft&quot;, &quot;9900000010&quot;, 1998, Gender.FEMALE, BloodType.A_POSITIVE, &quot;Irbid&quot;),</span>
+<span class="fc" id="L67">                patient(&quot;Yara Demo&quot;, &quot;9900000011&quot;, 1989, Gender.FEMALE, BloodType.O_POSITIVE, &quot;Ajloun&quot;),</span>
+<span class="fc" id="L68">                patient(&quot;Zaid Prototype&quot;, &quot;9900000012&quot;, 2008, Gender.MALE, BloodType.AB_NEGATIVE, &quot;Karak&quot;));</span>
+
+<span class="fc" id="L70">        long checkup = visit(patients.get(0), haddad, -21, 9, &quot;Chest pain follow-up&quot;);</span>
+<span class="fc" id="L71">        long fever = visit(patients.get(4), nasser, -14, 10, &quot;High fever&quot;);</span>
+<span class="fc" id="L72">        long knee = visit(patients.get(3), khoury, -10, 11, &quot;Knee injury&quot;);</span>
+<span class="fc" id="L73">        long headache = visit(patients.get(7), saleh, -5, 13, &quot;Recurring headaches&quot;);</span>
+<span class="fc" id="L74">        visit(patients.get(0), saleh, -2, 12, &quot;Dizziness&quot;);</span>
+
+<span class="fc" id="L76">        prescribe(checkup, &quot;Mild hypertension&quot;, &quot;Amlodipine&quot;, &quot;5 mg once daily&quot;, 30, &quot;Take in the morning&quot;);</span>
+<span class="fc" id="L77">        prescribe(fever, &quot;Viral infection&quot;, &quot;Paracetamol&quot;, &quot;250 mg every 6 hours&quot;, 5, &quot;Drink plenty of fluids&quot;);</span>
+<span class="fc" id="L78">        prescribe(knee, &quot;Ligament sprain&quot;, &quot;Ibuprofen&quot;, &quot;400 mg twice daily&quot;, 7, &quot;Take after meals&quot;);</span>
+<span class="fc" id="L79">        prescribe(headache, &quot;Migraine&quot;, &quot;Sumatriptan&quot;, &quot;50 mg when needed&quot;, 10, &quot;At most two tablets a day&quot;);</span>
+
+<span class="fc" id="L81">        Invoice checkupInvoice = context.invoices().generate(checkup, Money.of(&quot;30&quot;), 10).value();</span>
+<span class="fc" id="L82">        Invoice feverInvoice = context.invoices().generate(fever, Money.ZERO, 0).value();</span>
+<span class="fc" id="L83">        context.invoices().generate(knee, Money.of(&quot;80&quot;), 0);</span>
+<span class="fc" id="L84">        context.payments().record(checkupInvoice.id(), checkupInvoice.total(), PaymentMethod.CARD);</span>
+<span class="fc" id="L85">        context.payments().record(feverInvoice.id(), Money.of(&quot;10&quot;), PaymentMethod.CASH);</span>
+
+<span class="fc" id="L87">        book(patients.get(1), haddad, 1, 9, &quot;Annual heart check&quot;);</span>
+<span class="fc" id="L88">        book(patients.get(5), khoury, 1, 10, &quot;Shoulder pain&quot;);</span>
+<span class="fc" id="L89">        book(patients.get(10), nasser, 2, 11, &quot;Vaccination advice&quot;);</span>
+<span class="fc" id="L90">        book(patients.get(8), saleh, 3, 8, &quot;Memory assessment&quot;);</span>
+<span class="fc" id="L91">        Appointment withdrawn = book(patients.get(9), haddad, 4, 14, &quot;Blood pressure review&quot;);</span>
+<span class="fc" id="L92">        context.appointments().cancel(withdrawn.id());</span>
+<span class="fc" id="L93">    }</span>
+
+    private Department department(String name, String description) {
+<span class="fc" id="L96">        return context.departments().add(name, description).value();</span>
+    }
+
+    private Doctor doctor(String name, String phone, Department department, String specialization, String fee) {
+<span class="fc" id="L100">        String email = name.toLowerCase().replace(' ', '.') + &quot;@hospital.test&quot;;</span>
+<span class="fc" id="L101">        return context.doctors()</span>
+<span class="fc" id="L102">                .add(new Doctor(0, name, email, phone, department, specialization, Money.of(fee)))</span>
+<span class="fc" id="L103">                .value();</span>
+    }
+
+    private Patient patient(String name, String nationalId, int birthYear, Gender gender,
+                            BloodType bloodType, String address) {
+<span class="fc" id="L108">        String phone = &quot;07800000&quot; + nationalId.substring(8);</span>
+<span class="fc" id="L109">        return context.patients()</span>
+<span class="fc" id="L110">                .add(new Patient(0, name, nationalId, LocalDate.of(birthYear, 4, 15), gender, phone,</span>
+                        bloodType, address))
+<span class="fc" id="L112">                .value();</span>
+    }
+
+    /** Past visits go straight to the repository because the booking rules only accept future times. */
+    private long visit(Patient patient, Doctor doctor, int dayOffset, int hour, String reason) {
+<span class="fc" id="L117">        return context.appointmentRepository().insert(patient.id(), doctor.id(), at(dayOffset, hour), reason,</span>
+                AppointmentStatus.SCHEDULED);
+    }
+
+    private Appointment book(Patient patient, Doctor doctor, int dayOffset, int hour, String reason) {
+<span class="fc" id="L122">        return context.appointments().book(patient.id(), doctor.id(), at(dayOffset, hour), reason).value();</span>
+    }
+
+    private void prescribe(long appointmentId, String diagnosis, String medication, String dosage,
+                           int days, String instructions) {
+<span class="fc" id="L127">        context.prescriptions().add(appointmentId, diagnosis, medication, dosage, days, instructions);</span>
+<span class="fc" id="L128">    }</span>
+
+    private LocalDateTime at(int dayOffset, int hour) {
+<span class="fc" id="L131">        return today.plusDays(dayOffset).atTime(hour, 0);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

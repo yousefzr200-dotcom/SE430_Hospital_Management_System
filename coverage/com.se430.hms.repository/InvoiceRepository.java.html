@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InvoiceRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.repository</a> &gt; <span class="el_source">InvoiceRepository.java</span></div><h1>InvoiceRepository.java</h1><pre class="source lang-java linenums">package com.se430.hms.repository;
+
+import com.se430.hms.database.Database;
+import com.se430.hms.database.SqlTypes;
+import com.se430.hms.model.Invoice;
+import com.se430.hms.util.Money;
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+public class InvoiceRepository {
+
+    private static final String SELECT = &quot;&quot;&quot;
+            SELECT i.*, p.full_name AS patient_name,
+                   (SELECT COALESCE(SUM(y.amount_cents), 0) FROM payments y WHERE y.invoice_id = i.id)
+                       AS paid_cents
+            FROM invoices i
+            JOIN appointments a ON a.id = i.appointment_id
+            JOIN patients p ON p.id = a.patient_id
+            &quot;&quot;&quot;;
+
+    private final Database database;
+
+<span class="fc" id="L27">    public InvoiceRepository(Database database) {</span>
+<span class="fc" id="L28">        this.database = database;</span>
+<span class="fc" id="L29">    }</span>
+
+    public long insert(long appointmentId, BigDecimal consultationFee, BigDecimal additionalCharges,
+                       int discountPercent, BigDecimal total, LocalDate issuedOn) {
+<span class="fc" id="L33">        return database.insert(&quot;&quot;&quot;</span>
+                INSERT INTO invoices
+                    (appointment_id, consultation_fee_cents, additional_charges_cents, discount_percent,
+                     total_cents, issued_on)
+                VALUES (?, ?, ?, ?, ?, ?)&quot;&quot;&quot;,
+<span class="fc" id="L38">                appointmentId, consultationFee, additionalCharges, discountPercent, total, issuedOn);</span>
+    }
+
+    public Optional&lt;Invoice&gt; findById(long id) {
+<span class="fc" id="L42">        return database.queryOne(SELECT + &quot; WHERE i.id = ?&quot;, InvoiceRepository::map, id);</span>
+    }
+
+    public List&lt;Invoice&gt; findAll() {
+<span class="fc" id="L46">        return database.query(SELECT + &quot; ORDER BY i.id DESC&quot;, InvoiceRepository::map);</span>
+    }
+
+    public boolean existsForAppointment(long appointmentId) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        return database.queryNumber(&quot;SELECT COUNT(*) FROM invoices WHERE appointment_id = ?&quot;,</span>
+<span class="fc" id="L51">                appointmentId) &gt; 0;</span>
+    }
+
+    public BigDecimal outstandingBalance() {
+<span class="fc" id="L55">        return Money.fromCents(database.queryNumber(&quot;&quot;&quot;</span>
+                SELECT (SELECT COALESCE(SUM(total_cents), 0) FROM invoices)
+                     - (SELECT COALESCE(SUM(amount_cents), 0) FROM payments)&quot;&quot;&quot;));
+    }
+
+    private static Invoice map(ResultSet row) throws SQLException {
+<span class="fc" id="L61">        return new Invoice(</span>
+<span class="fc" id="L62">                row.getLong(&quot;id&quot;),</span>
+<span class="fc" id="L63">                row.getLong(&quot;appointment_id&quot;),</span>
+<span class="fc" id="L64">                row.getString(&quot;patient_name&quot;),</span>
+<span class="fc" id="L65">                SqlTypes.money(row, &quot;consultation_fee_cents&quot;),</span>
+<span class="fc" id="L66">                SqlTypes.money(row, &quot;additional_charges_cents&quot;),</span>
+<span class="fc" id="L67">                row.getInt(&quot;discount_percent&quot;),</span>
+<span class="fc" id="L68">                SqlTypes.money(row, &quot;total_cents&quot;),</span>
+<span class="fc" id="L69">                SqlTypes.money(row, &quot;paid_cents&quot;),</span>
+<span class="fc" id="L70">                SqlTypes.date(row, &quot;issued_on&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

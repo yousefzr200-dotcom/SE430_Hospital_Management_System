@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicalRecordController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SE430 Hospital Management System</a> &gt; <a href="index.source.html" class="el_package">com.se430.hms.controller</a> &gt; <span class="el_source">MedicalRecordController.java</span></div><h1>MedicalRecordController.java</h1><pre class="source lang-java linenums">package com.se430.hms.controller;
+
+import com.se430.hms.model.MedicalRecord;
+import com.se430.hms.model.MedicalRecord.Visit;
+import com.se430.hms.model.Patient;
+import com.se430.hms.model.Prescription;
+import com.se430.hms.service.OperationResult;
+import com.se430.hms.view.Choices;
+import com.se430.hms.view.Formats;
+import com.se430.hms.view.Navigator;
+import com.se430.hms.view.Tables;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+public class MedicalRecordController extends ScreenController {
+
+    @FXML private ComboBox&lt;Patient&gt; patientBox;
+    @FXML private Label patientDetails;
+    @FXML private Label resultLabel;
+    @FXML private VBox visitList;
+
+    public MedicalRecordController(Navigator navigator) {
+<span class="fc" id="L27">        super(navigator);</span>
+<span class="fc" id="L28">    }</span>
+
+    @FXML
+    void initialize() {
+<span class="fc" id="L32">        Choices.setLabels(patientBox, patient -&gt; patient.fullName() + &quot; (&quot; + patient.nationalId() + &quot;)&quot;);</span>
+<span class="fc" id="L33">        Choices.setItems(patientBox, context.patients().findAll());</span>
+<span class="fc" id="L34">        patientBox.valueProperty().addListener((property, oldPatient, patient) -&gt; showRecord(patient.id()));</span>
+<span class="fc" id="L35">    }</span>
+
+    private void showRecord(long patientId) {
+<span class="fc" id="L38">        OperationResult&lt;MedicalRecord&gt; result = context.medicalRecords().view(patientId);</span>
+<span class="fc" id="L39">        Patient patient = result.value().patient();</span>
+<span class="fc" id="L40">        patientDetails.setText(&quot;Born %s    Gender %s    Blood type %s    Phone %s&quot;.formatted(</span>
+<span class="fc" id="L41">                patient.dateOfBirth(), patient.gender(), patient.bloodType(), patient.phone()));</span>
+<span class="fc" id="L42">        resultLabel.setText(result.message());</span>
+<span class="fc" id="L43">        visitList.getChildren().setAll(result.value().visits().stream().map(this::visitCard).toList());</span>
+<span class="fc" id="L44">    }</span>
+
+    private Node visitCard(Visit visit) {
+<span class="fc" id="L47">        Label date = new Label(Formats.dateTime(visit.appointment().start()));</span>
+<span class="fc" id="L48">        date.getStyleClass().add(&quot;card-title&quot;);</span>
+<span class="fc" id="L49">        HBox header = new HBox(12, date, Tables.badge(visit.appointment().status()));</span>
+<span class="fc" id="L50">        VBox card = new VBox(6, header,</span>
+<span class="fc" id="L51">                new Label(&quot;Dr. &quot; + visit.appointment().doctorName() + &quot;: &quot; + visit.appointment().reason()));</span>
+<span class="fc" id="L52">        card.getStyleClass().add(&quot;card&quot;);</span>
+<span class="fc" id="L53">        visit.prescriptions().forEach(prescription -&gt;</span>
+<span class="fc" id="L54">                card.getChildren().add(new Label(describe(prescription))));</span>
+<span class="fc" id="L55">        return card;</span>
+    }
+
+    private static String describe(Prescription prescription) {
+<span class="fc" id="L59">        return &quot;Diagnosis: %s.  Medication: %s, %s, for %d day(s).  %s&quot;.formatted(</span>
+<span class="fc" id="L60">                prescription.diagnosis(), prescription.medication(), prescription.dosage(),</span>
+<span class="fc" id="L61">                prescription.durationDays(), prescription.instructions());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
