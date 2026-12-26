@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="screen" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.DashboardController">
+    <Label text="Dashboard" styleClass="screen-title"/>
+    <HBox spacing="16">
+        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="200">
+            <Label text="Patients" styleClass="field-label"/>
+            <Label fx:id="patientsLabel" styleClass="stat"/>
+        </VBox>
+        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="200">
+            <Label text="Doctors" styleClass="field-label"/>
+            <Label fx:id="doctorsLabel" styleClass="stat"/>
+        </VBox>
+        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="200">
+            <Label text="Appointments today" styleClass="field-label"/>
+            <Label fx:id="todayLabel" styleClass="stat"/>
+        </VBox>
+        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="200">
+            <Label text="Outstanding balance" styleClass="field-label"/>
+            <Label fx:id="balanceLabel" styleClass="stat"/>
+        </VBox>
+    </HBox>
+    <Label text="Upcoming appointments" styleClass="section-title"/>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+        <placeholder><Label text="No upcoming appointments"/></placeholder>
+    </TableView>
+</VBox>

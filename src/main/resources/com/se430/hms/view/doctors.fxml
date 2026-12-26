@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="screen" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.DoctorController">
+    <Label text="Doctors" styleClass="screen-title"/>
+    <HBox styleClass="toolbar">
+        <TextField fx:id="searchField" promptText="Name, specialization or department" prefWidth="300" onAction="#search"/>
+        <Button fx:id="searchButton" text="Search" onAction="#search"/>
+        <Button fx:id="clearButton" text="Clear" onAction="#clearSearch"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addButton" text="Add doctor" styleClass="primary" onAction="#add"/>
+        <Button fx:id="editButton" text="Edit" onAction="#edit"/>
+    </HBox>
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <TableView fx:id="table" VBox.vgrow="ALWAYS">
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                <placeholder><Label text="No doctors found"/></placeholder>
+            </TableView>
+            <HBox styleClass="toolbar">
+                <Button fx:id="previousButton" text="Previous" onAction="#showPreviousPage"/>
+                <Label fx:id="pageLabel"/>
+                <Button fx:id="nextButton" text="Next" onAction="#showNextPage"/>
+            </HBox>
+        </VBox>
+        <VBox fx:id="form" styleClass="form" prefWidth="270" minWidth="270">
+            <Label fx:id="formTitle" styleClass="section-title"/>
+            <Label text="Full name" styleClass="field-label"/>
+            <TextField fx:id="nameField" maxWidth="Infinity"/>
+            <Label text="Email" styleClass="field-label"/>
+            <TextField fx:id="emailField" maxWidth="Infinity"/>
+            <Label text="Phone number" styleClass="field-label"/>
+            <TextField fx:id="phoneField" maxWidth="Infinity" promptText="07XXXXXXXX"/>
+            <Label text="Department" styleClass="field-label"/>
+            <ComboBox fx:id="departmentBox" maxWidth="Infinity"/>
+            <Label text="Specialization" styleClass="field-label"/>
+            <TextField fx:id="specializationField" maxWidth="Infinity"/>
+            <Label text="Consultation fee (JOD)" styleClass="field-label"/>
+            <TextField fx:id="feeField" maxWidth="Infinity" promptText="5.00 to 500.00"/>
+            <Label fx:id="formError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
+            <HBox spacing="8">
+                <Button fx:id="saveButton" text="Save" styleClass="primary" defaultButton="true" onAction="#save"/>
+                <Button fx:id="closeButton" text="Close" cancelButton="true" onAction="#closeForm"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

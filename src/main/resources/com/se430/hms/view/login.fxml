@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox styleClass="auth" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.LoginController">
+    <VBox styleClass="auth-brand" alignment="BOTTOM_LEFT" prefWidth="480" minWidth="380">
+        <Label text="Hospital&#10;Management&#10;System" styleClass="brand-title"/>
+        <Label text="Patients, appointments, records and billing in one place." styleClass="brand-text" wrapText="true"/>
+    </VBox>
+    <StackPane HBox.hgrow="ALWAYS">
+        <VBox styleClass="auth-form" maxWidth="360" maxHeight="-Infinity">
+            <Label text="Sign in" styleClass="screen-title"/>
+            <Label text="Email" styleClass="field-label"/>
+            <TextField fx:id="emailField" promptText="name@example.com"/>
+            <Label text="Password" styleClass="field-label"/>
+            <PasswordField fx:id="passwordField"/>
+            <Button fx:id="loginButton" text="Sign in" styleClass="primary" defaultButton="true" maxWidth="Infinity" onAction="#login"/>
+            <Button fx:id="registerLink" text="Create an account" styleClass="link" maxWidth="Infinity" onAction="#openRegistration"/>
+        </VBox>
+    </StackPane>
+</HBox>

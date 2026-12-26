@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="screen" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.MedicalRecordController">
+    <Label text="Medical records" styleClass="screen-title"/>
+    <HBox styleClass="toolbar">
+        <Label text="Patient"/>
+        <ComboBox fx:id="patientBox" prefWidth="320" promptText="Choose a patient"/>
+        <Label fx:id="resultLabel" styleClass="hint"/>
+    </HBox>
+    <Label fx:id="patientDetails" styleClass="section-title"/>
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox fx:id="visitList" spacing="12"/>
+    </ScrollPane>
+</VBox>

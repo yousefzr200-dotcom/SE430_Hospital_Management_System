@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox styleClass="auth" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.RegisterController">
+    <VBox styleClass="auth-brand" alignment="BOTTOM_LEFT" prefWidth="480" minWidth="380">
+        <Label text="Join the&#10;hospital&#10;staff" styleClass="brand-title"/>
+        <Label text="New accounts are created with the STAFF role." styleClass="brand-text" wrapText="true"/>
+    </VBox>
+    <StackPane HBox.hgrow="ALWAYS">
+        <VBox styleClass="auth-form" maxWidth="360" maxHeight="-Infinity">
+            <Label text="Create account" styleClass="screen-title"/>
+            <Label text="Full name" styleClass="field-label"/>
+            <TextField fx:id="nameField"/>
+            <Label text="Email" styleClass="field-label"/>
+            <TextField fx:id="emailField" promptText="name@example.com"/>
+            <Label text="Password" styleClass="field-label"/>
+            <PasswordField fx:id="passwordField"/>
+            <Label text="8 to 20 characters with upper and lower case, a digit and a symbol" styleClass="hint" wrapText="true"/>
+            <Label text="Confirm password" styleClass="field-label"/>
+            <PasswordField fx:id="confirmationField"/>
+            <Button fx:id="registerButton" text="Create account" styleClass="primary" defaultButton="true" maxWidth="Infinity" onAction="#register"/>
+            <Button fx:id="loginLink" text="Back to sign in" styleClass="link" maxWidth="Infinity" onAction="#openLogin"/>
+        </VBox>
+    </StackPane>
+</HBox>

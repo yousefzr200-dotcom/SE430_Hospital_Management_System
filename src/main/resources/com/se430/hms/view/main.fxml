@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane styleClass="main" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.se430.hms.controller.MainController">
+    <left>
+        <VBox styleClass="sidebar" prefWidth="190">
+            <Label text="Hospital" styleClass="sidebar-title"/>
+            <VBox fx:id="menu" styleClass="menu"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label fx:id="userName" styleClass="user-name" wrapText="true"/>
+            <Label fx:id="userRole" styleClass="user-role"/>
+            <Button fx:id="logoutButton" text="Log out" styleClass="logout" maxWidth="Infinity" onAction="#logout"/>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="content"/>
+    </center>
+</BorderPane>
