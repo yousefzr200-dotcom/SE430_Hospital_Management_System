@@ -1,0 +1,47 @@
+<h1 id="overview">1. Project overview</h1>
+<p>The Hospital Management System is a desktop application for hospital staff. It manages user accounts, patients,
+doctors, departments, appointments, prescriptions, medical records, invoices and payments. All data is stored in a
+SQLite database file and is still available after the application is restarted. All demonstration data is fictitious.</p>
+<h2>1.1 Technology</h2>
+<table>
+<tr><th>Purpose</th><th>Tool</th></tr>
+<tr><td>Language and build</td><td>Java 21 language level, Maven with Maven Wrapper</td></tr>
+<tr><td>User interface</td><td>JavaFX 21 with FXML views and a CSS style sheet</td></tr>
+<tr><td>Database</td><td>SQLite through SQLite JDBC, with prepared statements only</td></tr>
+<tr><td>Testing</td><td>JUnit 5 (Jupiter)</td></tr>
+<tr><td>Coverage</td><td>JaCoCo</td></tr>
+</table>
+<h2>1.2 Architecture</h2>
+<p>Each layer only calls the layer below it: controller, service, repository, database.</p>
+<table>
+<tr><th>Package</th><th>Responsibility</th></tr>
+<tr><td>model</td><td>Immutable records and enums such as Patient, Appointment and InvoiceStatus</td></tr>
+<tr><td>view</td><td>FXML screens, navigation, notifications, table and combo box helpers</td></tr>
+<tr><td>controller</td><td>Reads the forms, calls a service and shows the result</td></tr>
+<tr><td>service</td><td>Validation and business rules; every operation returns a result with a confirmation message</td></tr>
+<tr><td>repository</td><td>SQL statements for one table each</td></tr>
+<tr><td>database</td><td>Connection, schema creation, transactions and type conversion</td></tr>
+<tr><td>util</td><td>Validator, money, number parsing, password hashing and exceptions</td></tr>
+</table>
+<h2>1.3 Database</h2>
+<p>Every table has an integer primary key <b>id</b>. Foreign keys are enforced and use ON DELETE RESTRICT, so medical and
+billing history cannot be lost by accident.</p>
+<table>
+<tr><th>Table</th><th>Main columns</th><th>Foreign keys</th></tr>
+<tr><td>users</td><td>full_name, email (unique), password_hash, role, failed_attempts, locked_until</td><td>none</td></tr>
+<tr><td>departments</td><td>name (unique), description</td><td>none</td></tr>
+<tr><td>patients</td><td>full_name, national_id (unique), date_of_birth, gender, phone, blood_type, address</td><td>none</td></tr>
+<tr><td>doctors</td><td>full_name, email (unique), phone, specialization, consultation_fee_cents</td><td>department_id to departments</td></tr>
+<tr><td>appointments</td><td>start_time, reason, status</td><td>patient_id to patients, doctor_id to doctors</td></tr>
+<tr><td>prescriptions</td><td>diagnosis, medication, dosage, duration_days, instructions, issued_on</td><td>appointment_id to appointments</td></tr>
+<tr><td>invoices</td><td>consultation_fee_cents, additional_charges_cents, discount_percent, total_cents, issued_on</td><td>appointment_id (unique) to appointments</td></tr>
+<tr><td>payments</td><td>amount_cents, method, paid_at</td><td>invoice_id to invoices</td></tr>
+</table>
+<h2>1.4 Design decisions and limits</h2>
+<ul>
+<li>Passwords are stored as salted PBKDF2 hashes, never as text.</li>
+<li>Adding a prescription completes the appointment, and only completed appointments can be invoiced.</li>
+<li>The status of an invoice is calculated from its payments, so the two can never disagree.</li>
+<li>The roles ADMIN and STAFF are stored and displayed, but both can use every screen.</li>
+<li>The application is used by one user at a time on one computer.</li>
+</ul>

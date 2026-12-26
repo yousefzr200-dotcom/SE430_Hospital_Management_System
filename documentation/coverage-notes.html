@@ -1,0 +1,26 @@
+<p>JaCoCo measures statement coverage as line and instruction coverage. No class is excluded from the measurement. The full
+HTML report is in the folder <b>coverage</b> (open index.html).</p>
+<p>The services and repositories, which contain all business rules and SQL, are fully covered. The lines
+that remain uncovered are:</p>
+<ul>
+<li>the <b>main</b> method in Launcher, because the user interface tests start the application class directly;</li>
+<li>handlers for technical failures that do not occur in normal use, such as a missing FXML or schema file, an unavailable
+hash algorithm, or an error while closing the database;</li>
+<li>the return to page 1 when the last row of the last page is deleted.</li>
+</ul>
+<h2>2.4 JUnit 5 features used</h2>
+<table>
+<tr><th>Feature</th><th>Where</th></tr>
+<tr><td>@Test, @DisplayName, assertEquals, assertAll, assertTrue, assertNull</td><td>All requirement tests</td></tr>
+<tr><td>@BeforeEach, @AfterEach, @BeforeAll, @AfterAll</td><td>RequirementTest, UserJourneyTest</td></tr>
+<tr><td>@ParameterizedTest with @CsvSource, @ValueSource, @EnumSource, @MethodSource, @NullAndEmptySource</td><td>Requirement tests, DatabaseTest, UtilitiesTest</td></tr>
+<tr><td>assertThrows, assertInstanceOf, assertTimeout, assertIterableEquals</td><td>DatabaseTest, Req08SearchPatientsTest</td></tr>
+<tr><td>@Nested, @Tag, @TempDir</td><td>DatabaseTest</td></tr>
+<tr><td>@RepeatedTest, @Timeout, @TestFactory with dynamic tests</td><td>UtilitiesTest</td></tr>
+<tr><td>@TestMethodOrder, @Order, @TestInstance, Assumptions</td><td>UserJourneyTest</td></tr>
+<tr><td>Extension model (@ExtendWith and callbacks)</td><td>TestCaseRecorder, which records the actual outputs</td></tr>
+</table>
+<h2>2.5 User interface and database tests</h2>
+<p><b>UserJourneyTest</b> starts the real application on a temporary database and uses all 20 requirements through the screens.
+<b>DatabaseTest</b> checks the tables, foreign keys, rollback, protection against SQL injection, error handling and that data is
+still present after the database is closed and opened again.</p>

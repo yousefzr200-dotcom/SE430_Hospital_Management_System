@@ -1,0 +1,39 @@
+@page { size: A4; margin: 18mm 15mm 18mm 15mm;
+    @bottom-left { content: "SE430 Hospital Management System"; font: 8pt "Segoe UI"; color: #5c706e; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt "Segoe UI"; color: #5c706e; } }
+@page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
+* { box-sizing: border-box; }
+body { font: 10pt/1.45 "Segoe UI", sans-serif; color: #17302f; margin: 0; }
+h1 { font-size: 20pt; break-before: page; margin: 0 0 10pt; }
+h2 { font-size: 14pt; margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+a { color: inherit; }
+.cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .title { font-size: 34pt; font-weight: 700; line-height: 1.1; margin: 4pt 0 10pt; }
+.cover .course { font-size: 12pt; color: #0f766e; font-weight: 600; margin: 0; }
+.cover .subtitle { font-size: 12pt; max-width: 120mm; }
+.team { margin-top: 24mm; width: 120mm; }
+.team td { height: 9mm; }
+.contents, .contents ul { list-style: none; padding-left: 0; }
+.contents ul { padding-left: 14pt; }
+.contents li { margin: 3pt 0; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; }
+th, td { border: 0.6pt solid #b8c6c1; padding: 3pt 5pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { overflow-wrap: normal; background: #e6eeeb; font-weight: 600; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+.cases { table-layout: fixed; font-size: 8pt; line-height: 1.35; }
+.cases th:nth-child(1) { width: 10.5%; } .cases th:nth-child(2) { width: 23%; }
+.cases th:nth-child(4), .cases th:nth-child(5) { width: 20.5%; }
+.with-result th:nth-child(6) { width: 9%; }
+.with-result th:nth-child(4), .with-result th:nth-child(5) { width: 19%; }
+.numbers { font-size: 8.5pt; }
+.result { font-size: 8.5pt; color: #5c706e; margin: 0 0 8pt; }
+pre { font: 8.5pt/1.45 Consolas, monospace; background: #f1f5f3; padding: 8pt; margin: 0; white-space: pre-wrap; }
+pre b { color: #0f766e; }
+.requirement { break-before: page; }
+.requirement h2 { margin-top: 0; font-size: 16pt; }
+figure { margin: 0 0 14pt; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 105mm; border: 0.6pt solid #b8c6c1; }
+figcaption { font-size: 9pt; color: #5c706e; margin-top: 3pt; }
+td:first-child { overflow-wrap: normal; }

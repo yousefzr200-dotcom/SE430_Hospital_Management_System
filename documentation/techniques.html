@@ -1,0 +1,15 @@
+<p>Every requirement has a BDD description and four tables. All cases are automated: the values under
+"Actual output" were recorded while the JUnit tests ran and were not typed by hand.</p>
+<table>
+<tr><th>Technique</th><th>How it was applied</th></tr>
+<tr><td>Equivalence partitioning (EP)</td><td>The values of each input are divided into valid and invalid classes, and one value
+is tested for each class. An invalid case contains only one invalid value, so that it cannot hide another error.</td></tr>
+<tr><td>2-value boundary value analysis (2-BVA)</td><td>For each boundary two values are tested: the boundary itself and its
+nearest neighbour in the next partition, for example lengths 50 and 51 for a maximum of 50.</td></tr>
+<tr><td>Statement coverage (ST)</td><td>The cases together execute every statement of the functions, including every
+throw statement. The input condition names the function and the statement.</td></tr>
+<tr><td>Branch coverage (BR)</td><td>Every decision is executed with the results TRUE and FALSE. The input condition names the
+decision and its result.</td></tr>
+</table>
+<p>Tests use a fixed clock set to 2027-01-10 09:00, so date boundaries are exact and repeatable. Long texts are
+shortened in the tables and their length is given in brackets.</p>
