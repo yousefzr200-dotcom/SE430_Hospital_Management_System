@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# SQLite temporary files
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Operating system and Office files
+Thumbs.db
+desktop.ini
+~$*
