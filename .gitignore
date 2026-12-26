@@ -15,3 +15,8 @@ target/
 Thumbs.db
 desktop.ini
 ~$*
+
+# Private submission files: names and university IDs stay on this computer
+documentation/team.txt
+documentation/*.pdf
+private-backup/

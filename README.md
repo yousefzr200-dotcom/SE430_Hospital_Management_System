@@ -32,13 +32,14 @@ outside the visible screen area, so they need a normal Windows desktop session.
 
 ## Build the PDF
 
-Write the team members in `documentation/team.txt`, then run:
+Create `documentation/team.txt` with one line for each team member (`Full name, University ID`), then run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File documentation\build-pdf.ps1
 ```
 
 The script runs all tests and builds the PDF from their recorded results.
+The team file and the PDF contain university IDs, so Git ignores them and they are not in this repository.
 
 ## Functional requirements
 
@@ -63,7 +64,7 @@ src/main/resources/              FXML screens, style sheet, schema.sql
 tests/java/                      JUnit 5 tests, one class for each requirement
 tests/resources/features/        BDD specifications in Gherkin
 database/                        SQLite database with demonstration data
-documentation/                   final PDF and its sources
+documentation/                   sources of the PDF report
 coverage/                        JaCoCo HTML report
 screenshots/                     pictures of the application, tests, coverage and database
 ```
